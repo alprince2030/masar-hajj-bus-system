@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مسار MASAR | إدارة الحافلات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#0b2038;--green:#159b60;--red:#d94a4a;--bg:#f3f6fa;--line:#e2e9f0}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:var(--bg);color:#182b3c}
+header{background:var(--navy);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+main{max-width:1250px;margin:auto;padding:22px}.layout{display:grid;grid-template-columns:220px 1fr;gap:18px}
+aside,.panel,.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:16px}
+nav button{display:block;width:100%;padding:12px;border:0;border-radius:9px;background:white;text-align:right;cursor:pointer;margin:4px 0;font:inherit}
+nav button.active,nav button:hover{background:#e9f4ef;color:#08784a}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}
+.stat b{display:block;font-size:26px;color:var(--navy);margin-top:8px}
+h2{margin:0 0 14px;color:var(--navy);font-size:19px}
+input,select{padding:10px;border:1px solid #cbd5df;border-radius:8px;font:inherit;width:100%;margin:5px 0 12px}
+button.action{background:var(--green);color:white;border:0;padding:10px 15px;border-radius:8px;cursor:pointer;font:inherit}
+button.secondary{background:#eaf0f5;color:#234;padding:9px 12px;border:0;border-radius:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right}
+th{background:#f6f8fa;color:#647587}.hidden{display:none!important}.msg{padding:10px;background:#eef7f1;border-radius:8px;margin:10px 0}
+#login{max-width:420px;margin:8vh auto}.routekey{display:inline-block;margin:5px 10px}.green{color:var(--green)}.red{color:var(--red)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}main{padding:12px}aside{padding:8px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}}
+</style></head>
+<body>
+<header><div><strong>🚌 مَسَار MASAR</strong><div style="font-size:12px;opacity:.8">إدارة ومتابعة حركة الحافلات · مكة والمشاعر المقدسة</div></div><div><span id="conn">جارٍ الاتصال...</span>　<button class="secondary" id="logout" onclick="signOut()" hidden>خروج</button></div></header>
+<main>
+<section id="login" class="panel"><h2>تسجيل الدخول</h2><label>البريد الإلكتروني</label><input id="email" type="email" placeholder="name@example.com"><label>كلمة المرور</label><input id="password" type="password"><button class="action" onclick="signIn()">دخول</button><p id="loginMsg"></p></section>
+<section id="app" class="hidden">
+<div class="layout"><aside><h2>القائمة الرئيسية</h2><nav>
+<button class="active" onclick="show('dashboard',this)">لوحة التحكم</button>
+<button onclick="show('buses',this)">الحافلات</button><button onclick="show('drivers',this)">السائقون</button>
+<button onclick="show('trips',this)">الرحلات</button><button onclick="show('plans',this)">خطط الحج والمسارات</button>
+<button onclick="show('monitors',this)">المراقبون</button><button onclick="show('maintenance',this)">الصيانة</button>
+</nav><p style="font-size:11px;color:#778">المسار الجديد <b class="green">أخضر</b><br>المسار السابق الملغي <b class="red">أحمر متقطع</b></p></aside>
+<div>
+<section id="dashboard" class="view"><div class="grid"><div class="stat">الحافلات<b id="busCount">—</b></div><div class="stat">السائقون<b id="driverCount">—</b></div><div class="stat">الرحلات<b id="tripCount">—</b></div></div><div class="panel"><h2>لوحة متابعة الأسطول</h2><p>مكة المكرمة · منى · مزدلفة · عرفات</p><p class="green">━━ المسار الجديد الحالي</p><p class="red">┄┄ المسار السابق الملغي</p><p>بيانات المواقع الفعلية تظهر عند ورود سجلات GPS من أجهزة التتبع.</p></div></section>
+<section id="buses" class="view hidden panel"><h2>إدارة الحافلات</h2><div class="grid"><div><label>رمز الحافلة</label><input id="bus_code"></div><div><label>رقم اللوحة</label><input id="plate_number"></div><div><label>النوع</label><input id="bus_type"></div><div><label>السعة</label><input id="capacity" type="number"></div><div><label>الحالة</label><select id="bus_status"><option value="active">تعمل</option><option value="maintenance">صيانة</option><option value="inactive">متوقفة</option></select></div></div><button class="action" onclick="addBus()">إضافة حافلة</button><div id="busMsg"></div><div id="busRows"></div></section>
+<section id="drivers" class="view hidden panel"><h2>السائقون</h2><div class="grid"><div><label>الاسم</label><input id="driver_name"></div><div><label>الجوال</label><input id="driver_phone"></div><div><label>رقم الرخصة</label><input id="license"></div></div><button class="action" onclick="addDriver()">إضافة سائق</button><div id="driverRows"></div></section>
+<section id="trips" class="view hidden panel"><h2>الرحلات</h2><div class="grid"><div><label>رمز الرحلة</label><input id="trip_code"></div><div><label>من</label><input id="trip_from"></div><div><label>إلى</label><input id="trip_to"></div></div><button class="action" onclick="addTrip()">إضافة رحلة</button><div id="tripRows"></div></section>
+<section id="plans" class="view hidden panel"><h2>خطط ومسارات الحج</h2><div class="grid"><div><label>اسم الخطة</label><input id="plan_name"></div><div><label>مرحلة الحج</label><input id="hajj_stage" placeholder="التصعيد إلى منى"></div><div><label>نقطة الانطلاق</label><input id="origin"></div><div><label>الوجهة</label><input id="destination"></div><div><label>نقطة مرور</label><input id="via_point"></div><div><label>عدد الحافلات</label><input id="bus_count" type="number" value="1"></div></div><button class="action" onclick="addPlan()">حفظ الخطة</button><div id="planRows"></div></section>
+<section id="monitors" class="view hidden panel"><h2>المراقبون</h2><div class="grid"><div><label>الاسم</label><input id="monitor_name"></div><div><label>الجوال</label><input id="monitor_phone"></div><div><label>منطقة التكليف</label><input id="assignment_area"></div></div><button class="action" onclick="addMonitor()">إضافة مراقب</button><div id="monitorRows"></div></section>
+<section id="maintenance" class="view hidden panel"><h2>الصيانة</h2><p>تظهر سجلات الصيانة المرتبطة بالحافلات بعد ربط الحافلة بالبلاغ.</p><div id="maintenanceRows"></div></section>
+</div></div></section></main>
+<script>
+const URL='https://hmqkarvdojxrjnxtympo.supabase.co';
+const KEY='sb_publishable_3hkA6uv4XBDtXdnvIlherg_MAXuYsTr';
+let db,session,role;
+const $=id=>document.getElementById(id);
+function msg(id,s){$(id).textContent=s}
+async function init(){try{db=window.supabase.createClient(URL,KEY);let r=await db.auth.getSession();session=r.data.session;await authChanged();db.auth.onAuthStateChange((e,s)=>{session=s;setTimeout(authChanged,0)});$('conn').textContent='Supabase متصل';}catch(e){$('conn').textContent='تعذر الاتصال';console.error(e)}}
+async function authChanged(){if(!session){$('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').hidden=true;return}
+$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').hidden=false;
+let p=await db.from('profiles').select('app_role,active').eq('id',session.user.id).maybeSingle();
+if(p.error){msg('loginMsg','تعذر قراءة صلاحيات الحساب: '+p.error.message);return}
+role=p.data?.app_role;if(!p.data?.active){await signOut();return}
+$('conn').textContent='متصل · '+role;await loadAll()}
+async function signIn(){msg('loginMsg','جارٍ تسجيل الدخول...');let r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});msg('loginMsg',r.error?r.error.message:'تم الدخول');}
+async function signOut(){await db.auth.signOut();session=null;await authChanged()}
+function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+async function rows(table,cols,target){let r=await db.from(table).select(cols).limit(100);if(r.error){$(target).innerHTML='<p>تعذر تحميل البيانات: '+r.error.message+'</p>';return []}return r.data||[]}
+function table(data,fields){if(!data.length)return '<p>لا توجد سجلات بعد.</p>';return '<div style="overflow:auto"><table><thead><tr>'+fields.map(f=>'<th>'+f[1]+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+fields.map(f=>'<td>'+String(row[f[0]]??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+async function loadAll(){
+let b=await rows('buses','id,bus_code,plate_number,bus_type,capacity,status','busRows');$('busRows').innerHTML=table(b,[['bus_code','الرمز'],['plate_number','اللوحة'],['bus_type','النوع'],['capacity','السعة'],['status','الحالة']]);$('busCount').textContent=b.length;
+let d=await rows('drivers','id,full_name,phone,license_number,status','driverRows');$('driverRows').innerHTML=table(d,[['full_name','الاسم'],['phone','الجوال'],['license_number','الرخصة'],['status','الحالة']]);$('driverCount').textContent=d.length;
+let t=await rows('trips','id,trip_code,origin,destination,status,passenger_count','tripRows');$('tripRows').innerHTML=table(t,[['trip_code','الرمز'],['origin','من'],['destination','إلى'],['status','الحالة'],['passenger_count','الركاب']]);$('tripCount').textContent=t.length;
+let p=await rows('hajj_plans','id,plan_name,hajj_stage,origin,destination,bus_count,status,is_current','planRows');$('planRows').innerHTML=table(p,[['plan_name','الخطة'],['hajj_stage','المرحلة'],['origin','من'],['destination','إلى'],['bus_count','الحافلات'],['status','الحالة'],['is_current','حالية']]);
+let m=await rows('monitors','id,full_name,phone,assignment_area,status','monitorRows');$('monitorRows').innerHTML=table(m,[['full_name','الاسم'],['phone','الجوال'],['assignment_area','منطقة التكليف'],['status','الحالة']]);
+let x=await rows('maintenance_records','id,bus_id,issue_title,status,reported_at,cost','maintenanceRows');$('maintenanceRows').innerHTML=table(x,[['bus_id','الحافلة'],['issue_title','العطل'],['status','الحالة'],['reported_at','التاريخ'],['cost','التكلفة']]);
+}
+async function insert(tableName,obj,target){let r=await db.from(tableName).insert(obj);if(r.error){alert('لم يتم الحفظ: '+r.error.message);return}await loadAll();if(target)msg(target,'تم الحفظ بنجاح')}
+async function addBus(){await insert('buses',{bus_code:$('bus_code').value.trim(),plate_number:$('plate_number').value.trim()||null,bus_type:$('bus_type').value.trim()||null,capacity:Number($('capacity').value)||null,status:$('bus_status').value},'busMsg')}
+async function addDriver(){await insert('drivers',{full_name:$('driver_name').value.trim(),phone:$('driver_phone').value.trim()||null,license_number:$('license').value.trim()||null,status:'active'})}
+async function addTrip(){await insert('trips',{trip_code:$('trip_code').value.trim(),origin:$('trip_from').value.trim(),destination:$('trip_to').value.trim(),status:'scheduled',passenger_count:0})}
+async function addPlan(){await insert('hajj_plans',{plan_name:$('plan_name').value.trim(),hajj_stage:$('hajj_stage').value.trim(),origin:$('origin').value.trim(),destination:$('destination').value.trim(),via_point:$('via_point').value.trim()||null,bus_count:Number($('bus_count').value)||1,status:'draft',is_current:false,created_by:session.user.id})}
+async function addMonitor(){await insert('monitors',{full_name:$('monitor_name').value.trim(),phone:$('monitor_phone').value.trim()||null,assignment_area:$('assignment_area').value.trim()||null,status:'active'})}
+init();
+</script></body></html>
