@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مسار MASAR | إدارة الحافلات</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{--navy:#0b2038;--green:#159b60;--red:#d94a4a;--bg:#f3f6fa;--line:#e2e9f0}
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:var(--bg);color:#182b3c}
@@ -49,14 +49,29 @@ const KEY='sb_publishable_3hkA6uv4XBDtXdnvIlherg_MAXuYsTr';
 let db,session,role;
 const $=id=>document.getElementById(id);
 function msg(id,s){$(id).textContent=s}
-async function init(){try{db=window.supabase.createClient(URL,KEY);let r=await db.auth.getSession();session=r.data.session;await authChanged();db.auth.onAuthStateChange((e,s)=>{session=s;setTimeout(authChanged,0)});$('conn').textContent='Supabase متصل';}catch(e){$('conn').textContent='تعذر الاتصال';console.error(e)}}
+function loadSdk(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('تعذر تحميل مكتبة الاتصال'));document.head.appendChild(s)})}
+async function init(){try{
+if(!window.supabase){try{await loadSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}catch(e){await loadSdk('https://unpkg.com/@supabase/supabase-js@2')}}
+if(!window.supabase?.createClient)throw new Error('مكتبة الاتصال غير متاحة؛ تحقق من الإنترنت ثم أعد تحميل الصفحة');
+db=window.supabase.createClient(URL,KEY);
+const r=await Promise.race([db.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بـ Supabase')),12000))]);
+if(r.error)throw r.error;
+session=r.data.session;
+await authChanged();
+db.auth.onAuthStateChange((e,s)=>{session=s;setTimeout(()=>authChanged().catch(console.error),0)});
+$('conn').textContent='Supabase متصل';
+}catch(e){$('conn').textContent='تعذر الاتصال';msg('loginMsg','تعذر الاتصال بالخدمة: '+(e.message||'خطأ غير معروف')+' — أعد تحميل الصفحة.');console.error(e)}}
 async function authChanged(){if(!session){$('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').hidden=true;return}
 $('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').hidden=false;
 let p=await db.from('profiles').select('app_role,active').eq('id',session.user.id).maybeSingle();
 if(p.error){msg('loginMsg','تعذر قراءة صلاحيات الحساب: '+p.error.message);return}
 role=p.data?.app_role;if(!p.data?.active){await signOut();return}
 $('conn').textContent='متصل · '+role;await loadAll()}
-async function signIn(){msg('loginMsg','جارٍ تسجيل الدخول...');let r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});msg('loginMsg',r.error?r.error.message:'تم الدخول');}
+async function signIn(){if(!db){msg('loginMsg','الاتصال بالخدمة لم يكتمل بعد. أعد تحميل الصفحة وانتظر ظهور Supabase متصل.');return}
+msg('loginMsg','جارٍ تسجيل الدخول...');
+try{const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+msg('loginMsg',r.error?'تعذر تسجيل الدخول: '+r.error.message:'تم تسجيل الدخول، جارٍ فتح لوحة التحكم...');
+}catch(e){msg('loginMsg','تعذر إكمال تسجيل الدخول: '+(e.message||'تحقق من الاتصال ثم أعد المحاولة'));console.error(e)}}
 async function signOut(){await db.auth.signOut();session=null;await authChanged()}
 function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
 async function rows(table,cols,target){let r=await db.from(table).select(cols).limit(100);if(r.error){$(target).innerHTML='<p>تعذر تحميل البيانات: '+r.error.message+'</p>';return []}return r.data||[]}
