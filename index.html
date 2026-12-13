@@ -119,6 +119,13 @@ th{background:#486772}
 #monitors label{display:block;font-size:14px;font-weight:700;color:#4b666b;margin-bottom:7px}
 #monitors input,#monitors select{margin:0}
 @media(max-width:760px){#monitors .monitor-form-grid{grid-template-columns:1fr;gap:12px}}
+</style><style>
+#monitorRows button{border:0;border-radius:9px;padding:8px 13px;font:inherit;font-size:13px;cursor:pointer;margin:2px}
+#monitorRows button.secondary{background:#e7f0ed;color:#315e55}
+#monitorRows button.danger{background:#f9e8e6;color:#9a3d36}
+#monitorRows table{width:100%;border-collapse:collapse;margin-top:18px}
+#monitorRows th{background:#e8f0ed;color:#294e49}
+#monitorRows th,#monitorRows td{padding:12px 10px;text-align:right;border-bottom:1px solid #e4ebe8;white-space:nowrap}
 </style></head>
 <body>
 <header><div class="brand brand-no-icon"><div><strong>مسار <span style="color:var(--gold2)">MASAR</span></strong><small>إدارة ومتابعة حركة الحافلات · مكة والمشاعر المقدسة</small></div></div><div class="header-actions"><span id="conn" class="connection">جارٍ الاتصال...</span><button class="secondary" id="logout" onclick="signOut()" hidden>خروج</button></div></header>
@@ -203,7 +210,7 @@ $('passengerCount').textContent=t.reduce((sum,row)=>sum+(Number(row.passenger_co
 $('fleetTotal').textContent=b.length;$('fleetTrips').textContent=t.length;$('lastRefresh').textContent=new Date().toLocaleString('ar-SA');
 $('recentTrips').innerHTML=table(t.slice(0,6),[['trip_code','رقم الرحلة'],['origin','من'],['destination','إلى'],['status','الحالة'],['passenger_count','الركاب']]);
 let p=await rows('hajj_plans','id,plan_name,hajj_stage,origin,destination,bus_count,status,is_current','planRows');$('planRows').innerHTML=table(p,[['plan_name','الخطة'],['hajj_stage','المرحلة'],['origin','من'],['destination','إلى'],['bus_count','الحافلات'],['status','الحالة'],['is_current','حالية']]);
-let m=await rows('monitors','id,full_name,phone,assignment_area,status','monitorRows');$('monitorRows').innerHTML=table(m,[['full_name','الاسم'],['phone','الجوال'],['assignment_area','منطقة التكليف'],['status','الحالة']]);
+let m=await rows('monitors','id,full_name,phone,assignment_area,status','monitorRows');$('monitorRows').innerHTML=renderMonitors(m);
 let g=await rows('gps_positions','id,bus_id,latitude,longitude,recorded_at','gpsRows');$('gpsCount').textContent=g.length;
 let x=await rows('maintenance_records','id,bus_id,issue_title,status,reported_at,cost','maintenanceRows');$('maintenanceRows').innerHTML=table(x,[['bus_id','الحافلة'],['issue_title','العطل'],['status','الحالة'],['reported_at','التاريخ'],['cost','التكلفة']]);
 }
@@ -212,6 +219,30 @@ async function addBus(){await insert('buses',{bus_code:$('bus_code').value.trim(
 async function addDriver(){await insert('drivers',{full_name:$('driver_name').value.trim(),phone:$('driver_phone').value.trim()||null,license_number:$('license').value.trim()||null,status:'active'})}
 async function addTrip(){await insert('trips',{trip_code:$('trip_code').value.trim(),origin:$('trip_from').value.trim(),destination:$('trip_to').value.trim(),status:'scheduled',passenger_count:0})}
 async function addPlan(){await insert('hajj_plans',{plan_name:$('plan_name').value.trim(),hajj_stage:$('hajj_stage').value.trim(),origin:$('origin').value.trim(),destination:$('destination').value.trim(),via_point:$('via_point').value.trim()||null,bus_count:Number($('bus_count').value)||1,status:'draft',is_current:false,created_by:session.user.id})}
+function renderMonitors(data){
+if(!data.length)return '<p>لا توجد سجلات بعد.</p>';
+const esc=v=>String(v??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+return '<div style="overflow:auto"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>منطقة التكليف</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>'+
+data.map(r=>'<tr><td>'+esc(r.full_name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.assignment_area)+'</td><td>'+esc(r.status)+'</td><td><button class="secondary" onclick="editMonitor(\''+r.id+'\')">تعديل</button> <button class="danger" onclick="deleteMonitor(\''+r.id+'\')">حذف</button></td></tr>').join('')+
+'</tbody></table></div>';
+}
+async function editMonitor(id){
+const r=await db.from('monitors').select('full_name,phone,assignment_area').eq('id',id).single();
+if(r.error){alert('تعذر قراءة بيانات المراقب: '+r.error.message);return}
+const name=prompt('اسم المراقب:',r.data.full_name);if(name===null)return;
+const phone=prompt('رقم الجوال:',r.data.phone||'');if(phone===null)return;
+const area=prompt('منطقة التكليف:',r.data.assignment_area||'');if(area===null)return;
+if(!name.trim()){alert('اسم المراقب مطلوب.');return}
+const u=await db.from('monitors').update({full_name:name.trim(),phone:phone.trim()||null,assignment_area:area.trim()||null}).eq('id',id);
+if(u.error){alert('تعذر تعديل المراقب: '+u.error.message);return}
+await loadAll();msg('monitorMsg','تم تحديث بيانات المراقب.');
+}
+async function deleteMonitor(id){
+if(!confirm('هل أنت متأكد من حذف سجل هذا المراقب؟ لا يمكن التراجع عن الحذف.'))return;
+const d=await db.from('monitors').delete().eq('id',id);
+if(d.error){alert('تعذر حذف المراقب: '+d.error.message);return}
+await loadAll();msg('monitorMsg','تم حذف سجل المراقب.');
+}
 async function addMonitor(){
 const name=$('monitor_name').value.trim();
 if(!name){msg('monitorMsg','يرجى كتابة اسم المراقب.');return}
