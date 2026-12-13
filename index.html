@@ -68,9 +68,28 @@ button.gold-action{background:linear-gradient(105deg,#c49a47,#e8ca7d);box-shadow
 #buses .panel-subtitle{color:#718692;font-size:13px;margin-top:-7px}
 @media(max-width:1000px){.layout{grid-template-columns:220px minmax(0,1fr)}#buses .bus-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){header{padding:14px 16px}.layout{grid-template-columns:1fr}aside{border-radius:15px}nav button{font-size:13px;padding:11px 12px}.grid{gap:9px}.stat{min-height:100px;padding:12px}.stat b{font-size:26px}.stat .ico{width:45px;height:45px}.panel{padding:14px}#buses .bus-form-grid{grid-template-columns:1fr 1fr;gap:4px 10px}}
+</style><style>
+/* refined layout and form hierarchy */
+.brand-no-icon{display:flex;align-items:center;padding-right:4px}
+.brand-no-icon strong{font-size:29px;letter-spacing:.2px}
+.brand-no-icon small{font-size:13px;line-height:1.8}
+header{justify-content:space-between}
+.view.panel{min-height:300px;padding:26px 28px}
+.view .section-head{padding-bottom:14px;border-bottom:1px solid #e8eef1}
+.view h2{font-size:23px;color:#102f43}
+.panel-subtitle{color:#718692;font-size:13px;line-height:1.8;margin:0 0 20px}
+#trips .trip-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0}
+#trips .trip-form-grid>div{min-width:0}
+#trips label,#buses label{display:block;font-size:14px;font-weight:700;color:#34566a;margin-bottom:7px}
+#trips input,#buses input,#buses select{margin:0}
+.field-help{display:block;color:#83939d;font-size:11px;line-height:1.7;margin-top:6px}
+.form-actions{display:flex;justify-content:flex-start;margin:12px 0 22px}
+.view input::placeholder{color:#a6b3bb;font-size:13px}
+.view input:focus{background:#fff;box-shadow:0 0 0 4px #0b9b8e12}
+@media(max-width:760px){.brand-no-icon strong{font-size:24px}.view.panel{padding:17px 15px}#trips .trip-form-grid{grid-template-columns:1fr;gap:12px}}
 </style></head>
 <body>
-<header><div class="brand"><div class="brand-mark">🚌</div><div><strong>مسار <span style="color:var(--gold2)">MASAR</span></strong><small>إدارة ومتابعة حركة الحافلات · مكة والمشاعر المقدسة</small></div></div><div class="header-actions"><span id="conn" class="connection">جارٍ الاتصال...</span><button class="secondary" id="logout" onclick="signOut()" hidden>خروج</button></div></header>
+<header><div class="brand brand-no-icon"><div><strong>مسار <span style="color:var(--gold2)">MASAR</span></strong><small>إدارة ومتابعة حركة الحافلات · مكة والمشاعر المقدسة</small></div></div><div class="header-actions"><span id="conn" class="connection">جارٍ الاتصال...</span><button class="secondary" id="logout" onclick="signOut()" hidden>خروج</button></div></header>
 <main>
 <section id="login" class="panel"><h2>تسجيل الدخول</h2><label>البريد الإلكتروني</label><input id="email" type="email" placeholder="name@example.com"><label>كلمة المرور</label><input id="password" type="password"><button class="action" onclick="signIn()">دخول</button><p id="loginMsg"></p></section>
 <section id="app" class="hidden">
@@ -106,7 +125,7 @@ button.gold-action{background:linear-gradient(105deg,#c49a47,#e8ca7d);box-shadow
 </section>
 <section id="buses" class="view hidden panel"><div class="section-head"><h2>إدارة الحافلات</h2><span class="status-pill">بيانات الأسطول</span></div><p class="panel-subtitle">أدخل بيانات الحافلة والشركة المشغّلة لإضافتها إلى سجل الأسطول.</p><div class="bus-form-grid"><div><label>رمز الحافلة</label><input id="bus_code" placeholder="مثال: 101"></div><div><label>اسم شركة الحافلة</label><input id="bus_company" placeholder="اسم الشركة المالكة أو المشغّلة"></div><div><label>رقم اللوحة</label><input id="plate_number" placeholder="رقم اللوحة"></div><div><label>نوع الحافلة</label><input id="bus_type" placeholder="مثال: نقل جماعي"></div><div><label>السعة</label><input id="capacity" type="number" min="1" placeholder="عدد الركاب"></div><div><label>الحالة</label><select id="bus_status"><option value="active">تعمل</option><option value="maintenance">صيانة</option><option value="inactive">متوقفة</option></select></div></div><div class="bus-form-actions"><button class="action" onclick="addBus()">＋ إضافة حافلة</button></div><div id="busMsg"></div><div id="busRows"></div></section>
 <section id="drivers" class="view hidden panel"><h2>السائقون</h2><div class="grid"><div><label>الاسم</label><input id="driver_name"></div><div><label>الجوال</label><input id="driver_phone"></div><div><label>رقم الرخصة</label><input id="license"></div></div><button class="action" onclick="addDriver()">إضافة سائق</button><div id="driverRows"></div></section>
-<section id="trips" class="view hidden panel"><h2>الرحلات</h2><div class="grid"><div><label>رمز الرحلة</label><input id="trip_code"></div><div><label>من</label><input id="trip_from"></div><div><label>إلى</label><input id="trip_to"></div></div><button class="action" onclick="addTrip()">إضافة رحلة</button><div id="tripRows"></div></section>
+<section id="trips" class="view hidden panel"><div class="section-head"><h2>إدارة الرحلات</h2><span class="status-pill">جدولة وتنظيم الرحلات</span></div><p class="panel-subtitle">كل رحلة تحتاج إلى رمز مميز للتعرف عليها والرجوع إليها في الجداول والتقارير.</p><div class="trip-form-grid"><div><label for="trip_code">رمز الرحلة (معرّف الرحلة)</label><input id="trip_code" placeholder="مثال: MAS-001"><small class="field-help">رقم تختاره لتمييز الرحلة عن غيرها، مثل MAS-001 أو 001.</small></div><div><label for="trip_from">نقطة الانطلاق</label><input id="trip_from" placeholder="مثال: مكة المكرمة"></div><div><label for="trip_to">الوجهة</label><input id="trip_to" placeholder="مثال: عرفات"></div></div><div class="form-actions"><button class="action" onclick="addTrip()">＋ إضافة رحلة</button></div><div id="tripRows"></div></section>
 <section id="plans" class="view hidden panel"><h2>خطط ومسارات الحج</h2><div class="grid"><div><label>اسم الخطة</label><input id="plan_name"></div><div><label>مرحلة الحج</label><input id="hajj_stage" placeholder="التصعيد إلى منى"></div><div><label>نقطة الانطلاق</label><input id="origin"></div><div><label>الوجهة</label><input id="destination"></div><div><label>نقطة مرور</label><input id="via_point"></div><div><label>عدد الحافلات</label><input id="bus_count" type="number" value="1"></div></div><button class="action" onclick="addPlan()">حفظ الخطة</button><div id="planRows"></div></section>
 <section id="monitors" class="view hidden panel"><h2>المراقبون</h2><div class="grid"><div><label>الاسم</label><input id="monitor_name"></div><div><label>الجوال</label><input id="monitor_phone"></div><div><label>منطقة التكليف</label><input id="assignment_area"></div></div><button class="action" onclick="addMonitor()">إضافة مراقب</button><div id="monitorRows"></div></section>
 <section id="maintenance" class="view hidden panel"><h2>الصيانة</h2><p>تظهر سجلات الصيانة المرتبطة بالحافلات بعد ربط الحافلة بالبلاغ.</p><div id="maintenanceRows"></div><div id="gpsRows" class="hidden"></div></section>
