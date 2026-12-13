@@ -44,7 +44,7 @@ th{background:#f6f8fa;color:#647587}.hidden{display:none!important}.msg{padding:
 <section id="maintenance" class="view hidden panel"><h2>الصيانة</h2><p>تظهر سجلات الصيانة المرتبطة بالحافلات بعد ربط الحافلة بالبلاغ.</p><div id="maintenanceRows"></div></section>
 </div></div></section></main>
 <script>
-const URL='https://hmqkarvdojxrjnxtympo.supabase.co';
+const SUPABASE_URL='https://hmqkarvdojxrjnxtympo.supabase.co';
 const KEY='sb_publishable_3hkA6uv4XBDtXdnvIlherg_MAXuYsTr';
 let db,session,role;
 const $=id=>document.getElementById(id);
@@ -53,7 +53,7 @@ function loadSdk(src){return new Promise((resolve,reject)=>{const s=document.cre
 async function init(){try{
 if(!window.supabase){try{await loadSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}catch(e){await loadSdk('https://unpkg.com/@supabase/supabase-js@2')}}
 if(!window.supabase?.createClient)throw new Error('مكتبة الاتصال غير متاحة؛ تحقق من الإنترنت ثم أعد تحميل الصفحة');
-db=window.supabase.createClient(URL,KEY);
+db=window.supabase.createClient(SUPABASE_URL,KEY);
 const r=await Promise.race([db.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بـ Supabase')),12000))]);
 if(r.error)throw r.error;
 session=r.data.session;
