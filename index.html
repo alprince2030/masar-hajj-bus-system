@@ -33,6 +33,41 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:12px 10px
 .route-note{font-size:11px;color:var(--muted);margin-top:9px}.movement-list{display:grid;gap:8px}.movement-row{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;gap:10px}.status-pill{border-radius:30px;padding:5px 10px;background:#e7f5ec;color:#16764c;font-size:12px;font-weight:bold}.backup-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfd;margin:12px 0}.backup-actions{display:flex;gap:10px;flex-wrap:wrap}.subtle{color:var(--muted);font-size:13px;line-height:1.8}
 @media(max-width:1050px){.layout{grid-template-columns:210px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-panels{grid-template-columns:1fr}}
 @media(max-width:760px){header{padding:14px}.layout{grid-template-columns:1fr}aside{position:static;padding:9px}.side-title{display:none}nav{display:flex;overflow-x:auto;gap:5px}nav button{white-space:nowrap;width:auto;flex:0 0 auto;padding:10px 12px}nav button .nav-ico{display:none}main{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:12px;min-height:92px}.stat b{font-size:24px}.stat .ico{width:42px;height:42px}.panel{padding:13px}.route-sketch{height:200px}}
+</style><style>
+/* MASAR premium operations UI refinement */
+body{background:linear-gradient(145deg,#edf3f6,#f7f9fb);color:#173246}
+header{background:linear-gradient(115deg,#061d30 0%,#0d3449 58%,#124c5b 100%);padding:20px 28px;min-height:104px;box-shadow:0 8px 24px #0b2b401f}
+.layout{grid-template-columns:265px minmax(0,1fr);gap:20px}
+aside{background:linear-gradient(180deg,#0b2b40,#103b50);border:0;color:#fff;border-radius:18px;padding:18px;box-shadow:0 12px 28px #0b2b4020}
+.side-title{color:#f2d58e;font-size:19px;padding:5px 8px 14px;border-bottom:1px solid #ffffff20}
+nav button{color:#e0edf2;padding:14px 15px;margin:5px 0;border-radius:12px;transition:background .18s ease,color .18s ease}
+nav button.active,nav button:hover{background:linear-gradient(100deg,#d5ad59,#f0d58e);color:#102d40}
+nav button.backup-nav{background:#ffffff16;color:#f4d994;border:1px solid #d8b45d}
+.grid{gap:15px}
+.stat{position:relative;border:0;border-radius:17px;padding:19px;min-height:122px;box-shadow:0 8px 24px #15384c12;overflow:hidden}
+.stat:after{content:"";position:absolute;inset:auto -24px -44px auto;width:130px;height:130px;border-radius:50%;background:#0a8b7a0b}
+.stat:nth-child(1){background:linear-gradient(135deg,#fff,#e9f6f3)}
+.stat:nth-child(2){background:linear-gradient(135deg,#fff,#edf4fb)}
+.stat:nth-child(3){background:linear-gradient(135deg,#fff,#fbf4e4)}
+.stat:nth-child(4){background:linear-gradient(135deg,#fff,#eef1f7)}
+.stat .ico{width:58px;height:58px;font-size:26px;box-shadow:inset 0 0 0 1px #ffffff}
+.stat b{font-size:32px}
+.panel{border:1px solid #dce6eb;border-radius:18px;padding:21px;box-shadow:0 8px 25px #15384c0c}
+.section-head h2,h2{font-size:20px;letter-spacing:-.2px}
+.dashboard-panels{gap:18px}
+.route-sketch{border-radius:16px;background:linear-gradient(135deg,#e7f0ed,#f6f8f4);border:1px solid #d7e5df}
+.movement-row{background:#fbfdfe;border-color:#e5edf0;padding:14px}
+table{font-size:14px}th{background:#0d354a;padding:14px 12px}td{padding:13px 12px}
+input,select,textarea{min-height:48px;border-color:#d2dee4;background:#fbfdfe}
+input:focus,select:focus,textarea:focus{outline:2px solid #0b9b8e35;border-color:#0b8c81}
+button.action{background:linear-gradient(105deg,#087f78,#0b9b8e);box-shadow:0 5px 12px #087f7828}
+button.gold-action{background:linear-gradient(105deg,#c49a47,#e8ca7d);box-shadow:0 5px 12px #b88d3825}
+#buses .bus-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 16px;margin:18px 0}
+#buses .bus-form-grid label{font-weight:bold;color:#35566a;font-size:14px}
+#buses .bus-form-actions{display:flex;justify-content:flex-start;margin:4px 0 18px}
+#buses .panel-subtitle{color:#718692;font-size:13px;margin-top:-7px}
+@media(max-width:1000px){.layout{grid-template-columns:220px minmax(0,1fr)}#buses .bus-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){header{padding:14px 16px}.layout{grid-template-columns:1fr}aside{border-radius:15px}nav button{font-size:13px;padding:11px 12px}.grid{gap:9px}.stat{min-height:100px;padding:12px}.stat b{font-size:26px}.stat .ico{width:45px;height:45px}.panel{padding:14px}#buses .bus-form-grid{grid-template-columns:1fr 1fr;gap:4px 10px}}
 </style></head>
 <body>
 <header><div class="brand"><div class="brand-mark">🚌</div><div><strong>مسار <span style="color:var(--gold2)">MASAR</span></strong><small>إدارة ومتابعة حركة الحافلات · مكة والمشاعر المقدسة</small></div></div><div class="header-actions"><span id="conn" class="connection">جارٍ الاتصال...</span><button class="secondary" id="logout" onclick="signOut()" hidden>خروج</button></div></header>
@@ -69,7 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:12px 10px
 <div class="backup-card"><h2>استعادة نسخة احتياطية</h2><p class="subtle">اختر ملف JSON سبق تصديره من نظام مسار. ستتم معاينة الملف والتحقق من بنيته قبل بدء الاستعادة.</p><input id="backupFile" type="file" accept=".json,application/json"><div class="backup-actions"><button class="action" onclick="restoreBackup()">استعادة النسخة المحددة</button></div><p id="restoreMsg" class="subtle">لم يتم اختيار ملف.</p></div>
 <div class="backup-card"><h2>تنبيه حماية البيانات</h2><p class="subtle">هذه وظيفة نسخ واستعادة من داخل التطبيق وتعتمد على صلاحيات Supabase (RLS). لا تشمل حسابات تسجيل الدخول أو كلمات المرور أو مفاتيح الاتصال أو إعدادات سياسات قاعدة البيانات. يُنصح بالاحتفاظ أيضاً بنسخة احتياطية كاملة من Supabase من جهة الخادم.</p></div>
 </section>
-<section id="buses" class="view hidden panel"><h2>إدارة الحافلات</h2><div class="grid"><div><label>رمز الحافلة</label><input id="bus_code"></div><div><label>رقم اللوحة</label><input id="plate_number"></div><div><label>النوع</label><input id="bus_type"></div><div><label>السعة</label><input id="capacity" type="number"></div><div><label>الحالة</label><select id="bus_status"><option value="active">تعمل</option><option value="maintenance">صيانة</option><option value="inactive">متوقفة</option></select></div></div><button class="action" onclick="addBus()">إضافة حافلة</button><div id="busMsg"></div><div id="busRows"></div></section>
+<section id="buses" class="view hidden panel"><div class="section-head"><h2>إدارة الحافلات</h2><span class="status-pill">بيانات الأسطول</span></div><p class="panel-subtitle">أدخل بيانات الحافلة والشركة المشغّلة لإضافتها إلى سجل الأسطول.</p><div class="bus-form-grid"><div><label>رمز الحافلة</label><input id="bus_code" placeholder="مثال: 101"></div><div><label>اسم شركة الحافلة</label><input id="bus_company" placeholder="اسم الشركة المالكة أو المشغّلة"></div><div><label>رقم اللوحة</label><input id="plate_number" placeholder="رقم اللوحة"></div><div><label>نوع الحافلة</label><input id="bus_type" placeholder="مثال: نقل جماعي"></div><div><label>السعة</label><input id="capacity" type="number" min="1" placeholder="عدد الركاب"></div><div><label>الحالة</label><select id="bus_status"><option value="active">تعمل</option><option value="maintenance">صيانة</option><option value="inactive">متوقفة</option></select></div></div><div class="bus-form-actions"><button class="action" onclick="addBus()">＋ إضافة حافلة</button></div><div id="busMsg"></div><div id="busRows"></div></section>
 <section id="drivers" class="view hidden panel"><h2>السائقون</h2><div class="grid"><div><label>الاسم</label><input id="driver_name"></div><div><label>الجوال</label><input id="driver_phone"></div><div><label>رقم الرخصة</label><input id="license"></div></div><button class="action" onclick="addDriver()">إضافة سائق</button><div id="driverRows"></div></section>
 <section id="trips" class="view hidden panel"><h2>الرحلات</h2><div class="grid"><div><label>رمز الرحلة</label><input id="trip_code"></div><div><label>من</label><input id="trip_from"></div><div><label>إلى</label><input id="trip_to"></div></div><button class="action" onclick="addTrip()">إضافة رحلة</button><div id="tripRows"></div></section>
 <section id="plans" class="view hidden panel"><h2>خطط ومسارات الحج</h2><div class="grid"><div><label>اسم الخطة</label><input id="plan_name"></div><div><label>مرحلة الحج</label><input id="hajj_stage" placeholder="التصعيد إلى منى"></div><div><label>نقطة الانطلاق</label><input id="origin"></div><div><label>الوجهة</label><input id="destination"></div><div><label>نقطة مرور</label><input id="via_point"></div><div><label>عدد الحافلات</label><input id="bus_count" type="number" value="1"></div></div><button class="action" onclick="addPlan()">حفظ الخطة</button><div id="planRows"></div></section>
@@ -110,7 +145,7 @@ function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.
 async function rows(table,cols,target){let r=await db.from(table).select(cols).limit(100);if(r.error){$(target).innerHTML='<p>تعذر تحميل البيانات: '+r.error.message+'</p>';return []}return r.data||[]}
 function table(data,fields){if(!data.length)return '<p>لا توجد سجلات بعد.</p>';return '<div style="overflow:auto"><table><thead><tr>'+fields.map(f=>'<th>'+f[1]+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+fields.map(f=>'<td>'+String(row[f[0]]??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 async function loadAll(){
-let b=await rows('buses','id,bus_code,plate_number,bus_type,capacity,status','busRows');$('busRows').innerHTML=table(b,[['bus_code','الرمز'],['plate_number','اللوحة'],['bus_type','النوع'],['capacity','السعة'],['status','الحالة']]);$('busCount').textContent=b.length;
+let b=await rows('buses','id,bus_code,company_name,plate_number,bus_type,capacity,status','busRows');$('busRows').innerHTML=table(b,[['bus_code','الرمز'],['company_name','شركة الحافلة'],['plate_number','اللوحة'],['bus_type','النوع'],['capacity','السعة'],['status','الحالة']]);$('busCount').textContent=b.length;
 let d=await rows('drivers','id,full_name,phone,license_number,status','driverRows');$('driverRows').innerHTML=table(d,[['full_name','الاسم'],['phone','الجوال'],['license_number','الرخصة'],['status','الحالة']]);$('driverCount').textContent=d.length;
 let t=await rows('trips','id,trip_code,origin,destination,status,passenger_count','tripRows');$('tripRows').innerHTML=table(t,[['trip_code','الرمز'],['origin','من'],['destination','إلى'],['status','الحالة'],['passenger_count','الركاب']]);$('tripCount').textContent=t.length;
 $('passengerCount').textContent=t.reduce((sum,row)=>sum+(Number(row.passenger_count)||0),0).toLocaleString('en-US');
@@ -122,7 +157,7 @@ let g=await rows('gps_positions','id,bus_id,latitude,longitude,recorded_at','gps
 let x=await rows('maintenance_records','id,bus_id,issue_title,status,reported_at,cost','maintenanceRows');$('maintenanceRows').innerHTML=table(x,[['bus_id','الحافلة'],['issue_title','العطل'],['status','الحالة'],['reported_at','التاريخ'],['cost','التكلفة']]);
 }
 async function insert(tableName,obj,target){let r=await db.from(tableName).insert(obj);if(r.error){alert('لم يتم الحفظ: '+r.error.message);return}await loadAll();if(target)msg(target,'تم الحفظ بنجاح')}
-async function addBus(){await insert('buses',{bus_code:$('bus_code').value.trim(),plate_number:$('plate_number').value.trim()||null,bus_type:$('bus_type').value.trim()||null,capacity:Number($('capacity').value)||null,status:$('bus_status').value},'busMsg')}
+async function addBus(){await insert('buses',{bus_code:$('bus_code').value.trim(),company_name:$('bus_company').value.trim()||null,plate_number:$('plate_number').value.trim()||null,bus_type:$('bus_type').value.trim()||null,capacity:Number($('capacity').value)||null,status:$('bus_status').value},'busMsg')}
 async function addDriver(){await insert('drivers',{full_name:$('driver_name').value.trim(),phone:$('driver_phone').value.trim()||null,license_number:$('license').value.trim()||null,status:'active'})}
 async function addTrip(){await insert('trips',{trip_code:$('trip_code').value.trim(),origin:$('trip_from').value.trim(),destination:$('trip_to').value.trim(),status:'scheduled',passenger_count:0})}
 async function addPlan(){await insert('hajj_plans',{plan_name:$('plan_name').value.trim(),hajj_stage:$('hajj_stage').value.trim(),origin:$('origin').value.trim(),destination:$('destination').value.trim(),via_point:$('via_point').value.trim()||null,bus_count:Number($('bus_count').value)||1,status:'draft',is_current:false,created_by:session.user.id})}
