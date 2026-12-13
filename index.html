@@ -87,6 +87,38 @@ header{justify-content:space-between}
 .view input::placeholder{color:#a6b3bb;font-size:13px}
 .view input:focus{background:#fff;box-shadow:0 0 0 4px #0b9b8e12}
 @media(max-width:760px){.brand-no-icon strong{font-size:24px}.view.panel{padding:17px 15px}#trips .trip-form-grid{grid-template-columns:1fr;gap:12px}}
+</style><style>
+/* MASAR calm visual theme */
+:root{--navy:#284451;--navy2:#355965;--teal:#5b9389;--teal2:#77a99c;--gold:#c6a96b;--gold2:#e4d4ad;--bg:#f4f6f3;--line:#e1e8e3;--ink:#344d55;--muted:#7b8d8c;--green:#5f9478}
+body{background:#f3f6f3;color:#344d55}
+header{background:linear-gradient(110deg,#294653,#365d67);border-bottom:3px solid #c8b27d;box-shadow:0 4px 18px #28445112}
+.connection{background:#ffffff16;color:#e8efec}
+aside{background:linear-gradient(180deg,#314f5b,#3c6268);box-shadow:0 8px 22px #28445112}
+.side-title{color:#e5d5ad;border-color:#ffffff20}
+nav button{color:#edf2ef}
+nav button.active,nav button:hover{background:#e8dfc9;color:#43575a}
+nav button.backup-nav{background:#ffffff13;color:#eadbb7;border-color:#bfae7d}
+.stat,.panel,aside{border-radius:16px}
+.stat{background:#fff!important;border:1px solid #e5ebe6;box-shadow:0 4px 16px #344d5509}
+.stat:nth-child(1){background:linear-gradient(135deg,#fff,#f0f5f1)!important}
+.stat:nth-child(2){background:linear-gradient(135deg,#fff,#f0f4f5)!important}
+.stat:nth-child(3){background:linear-gradient(135deg,#fff,#f7f4eb)!important}
+.stat:nth-child(4){background:linear-gradient(135deg,#fff,#f2f3f5)!important}
+.stat .ico{background:#e8f0eb!important;color:#668f82!important}
+.panel{border-color:#e3eae5;box-shadow:0 4px 18px #344d5509}
+h2,.view h2{color:#38545c}
+.status-pill{background:#edf3ed;color:#5e8875}
+input,select,textarea{background:#fbfcfa;border-color:#dce5df;color:#3d555b;border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid #80a99a35;border-color:#7da99a}
+button.action{background:linear-gradient(100deg,#648f84,#7da99a);box-shadow:0 3px 10px #648f8420}
+button.gold-action{background:linear-gradient(100deg,#c6ad76,#ddcda5);color:#40545a}
+th{background:#486772}
+.movement-row{background:#fbfcfa;border-color:#e8ede8}
+#monitors .monitor-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
+#monitors .monitor-form-grid>div{min-width:0}
+#monitors label{display:block;font-size:14px;font-weight:700;color:#4b666b;margin-bottom:7px}
+#monitors input,#monitors select{margin:0}
+@media(max-width:760px){#monitors .monitor-form-grid{grid-template-columns:1fr;gap:12px}}
 </style></head>
 <body>
 <header><div class="brand brand-no-icon"><div><strong>مسار <span style="color:var(--gold2)">MASAR</span></strong><small>إدارة ومتابعة حركة الحافلات · مكة والمشاعر المقدسة</small></div></div><div class="header-actions"><span id="conn" class="connection">جارٍ الاتصال...</span><button class="secondary" id="logout" onclick="signOut()" hidden>خروج</button></div></header>
@@ -127,7 +159,7 @@ header{justify-content:space-between}
 <section id="drivers" class="view hidden panel"><h2>السائقون</h2><div class="grid"><div><label>الاسم</label><input id="driver_name"></div><div><label>الجوال</label><input id="driver_phone"></div><div><label>رقم الرخصة</label><input id="license"></div></div><button class="action" onclick="addDriver()">إضافة سائق</button><div id="driverRows"></div></section>
 <section id="trips" class="view hidden panel"><div class="section-head"><h2>إدارة الرحلات</h2><span class="status-pill">جدولة وتنظيم الرحلات</span></div><p class="panel-subtitle">كل رحلة تحتاج إلى رمز مميز للتعرف عليها والرجوع إليها في الجداول والتقارير.</p><div class="trip-form-grid"><div><label for="trip_code">رمز الرحلة (معرّف الرحلة)</label><input id="trip_code" placeholder="مثال: MAS-001"><small class="field-help">رقم تختاره لتمييز الرحلة عن غيرها، مثل MAS-001 أو 001.</small></div><div><label for="trip_from">نقطة الانطلاق</label><input id="trip_from" placeholder="مثال: مكة المكرمة"></div><div><label for="trip_to">الوجهة</label><input id="trip_to" placeholder="مثال: عرفات"></div></div><div class="form-actions"><button class="action" onclick="addTrip()">＋ إضافة رحلة</button></div><div id="tripRows"></div></section>
 <section id="plans" class="view hidden panel"><h2>خطط ومسارات الحج</h2><div class="grid"><div><label>اسم الخطة</label><input id="plan_name"></div><div><label>مرحلة الحج</label><input id="hajj_stage" placeholder="التصعيد إلى منى"></div><div><label>نقطة الانطلاق</label><input id="origin"></div><div><label>الوجهة</label><input id="destination"></div><div><label>نقطة مرور</label><input id="via_point"></div><div><label>عدد الحافلات</label><input id="bus_count" type="number" value="1"></div></div><button class="action" onclick="addPlan()">حفظ الخطة</button><div id="planRows"></div></section>
-<section id="monitors" class="view hidden panel"><h2>المراقبون</h2><div class="grid"><div><label>الاسم</label><input id="monitor_name"></div><div><label>الجوال</label><input id="monitor_phone"></div><div><label>منطقة التكليف</label><input id="assignment_area"></div></div><button class="action" onclick="addMonitor()">إضافة مراقب</button><div id="monitorRows"></div></section>
+<section id="monitors" class="view hidden panel"><div class="section-head"><h2>إدارة المراقبين</h2><span class="status-pill">بيانات فريق الميدان</span></div><p class="panel-subtitle">سجّل بيانات المراقب ومنطقة التكليف لتسهيل تنظيم العمل الميداني.</p><div class="monitor-form-grid"><div><label for="monitor_name">اسم المراقب</label><input id="monitor_name" placeholder="الاسم الكامل"></div><div><label for="monitor_phone">رقم الجوال</label><input id="monitor_phone" type="tel" inputmode="tel" placeholder="05xxxxxxxx"></div><div><label for="assignment_area">منطقة التكليف</label><select id="assignment_area"><option value="">اختر المنطقة</option><option>مكة المكرمة</option><option>منى</option><option>مزدلفة</option><option>عرفات</option><option>المسجد الحرام</option><option>منطقة أخرى</option></select></div></div><div class="form-actions"><button class="action" onclick="addMonitor()">＋ إضافة مراقب</button></div><div id="monitorMsg"></div><div id="monitorRows"></div></section>
 <section id="maintenance" class="view hidden panel"><h2>الصيانة</h2><p>تظهر سجلات الصيانة المرتبطة بالحافلات بعد ربط الحافلة بالبلاغ.</p><div id="maintenanceRows"></div><div id="gpsRows" class="hidden"></div></section>
 </div></div></section></main>
 <script>
@@ -180,7 +212,14 @@ async function addBus(){await insert('buses',{bus_code:$('bus_code').value.trim(
 async function addDriver(){await insert('drivers',{full_name:$('driver_name').value.trim(),phone:$('driver_phone').value.trim()||null,license_number:$('license').value.trim()||null,status:'active'})}
 async function addTrip(){await insert('trips',{trip_code:$('trip_code').value.trim(),origin:$('trip_from').value.trim(),destination:$('trip_to').value.trim(),status:'scheduled',passenger_count:0})}
 async function addPlan(){await insert('hajj_plans',{plan_name:$('plan_name').value.trim(),hajj_stage:$('hajj_stage').value.trim(),origin:$('origin').value.trim(),destination:$('destination').value.trim(),via_point:$('via_point').value.trim()||null,bus_count:Number($('bus_count').value)||1,status:'draft',is_current:false,created_by:session.user.id})}
-async function addMonitor(){await insert('monitors',{full_name:$('monitor_name').value.trim(),phone:$('monitor_phone').value.trim()||null,assignment_area:$('assignment_area').value.trim()||null,status:'active'})}
+async function addMonitor(){
+const name=$('monitor_name').value.trim();
+if(!name){msg('monitorMsg','يرجى كتابة اسم المراقب.');return}
+const r=await db.from('monitors').insert({full_name:name,phone:$('monitor_phone').value.trim()||null,assignment_area:$('assignment_area').value.trim()||null,status:'active'});
+if(r.error){msg('monitorMsg','تعذر حفظ المراقب: '+r.error.message+' — قد تحتاج صلاحية INSERT وسياسة RLS للمشرف.');console.error(r.error);return}
+$('monitor_name').value='';$('monitor_phone').value='';$('assignment_area').value='';
+await loadAll();msg('monitorMsg','تمت إضافة المراقب بنجاح.');
+}
 
 const BACKUP_TABLES=['buses','drivers','monitors','hajj_plans','route_versions','trips','gps_positions','maintenance_records'];
 async function downloadBackup(){
