@@ -177,6 +177,15 @@ th{background:#486772}
 <section id="monitors" class="view hidden panel"><div class="section-head"><h2>إدارة المراقبين</h2><span class="status-pill">بيانات فريق الميدان</span></div><p class="panel-subtitle">سجّل بيانات المراقب ومنطقة التكليف لتسهيل تنظيم العمل الميداني.</p><div class="monitor-form-grid"><div><label for="monitor_name">اسم المراقب</label><input id="monitor_name" placeholder="الاسم الكامل"></div><div><label for="monitor_phone">رقم الجوال</label><input id="monitor_phone" type="tel" inputmode="tel" placeholder="05xxxxxxxx"></div><div><label for="assignment_area">منطقة التكليف</label><select id="assignment_area"><option value="">اختر المنطقة</option><option>مكة المكرمة</option><option>منى</option><option>مزدلفة</option><option>عرفات</option><option>المسجد الحرام</option><option>منطقة أخرى</option></select></div></div><div class="form-actions"><button class="action" onclick="addMonitor()">＋ إضافة مراقب</button></div><div id="monitorMsg"></div><div id="monitorRows"></div></section>
 <section id="maintenance" class="view hidden panel"><h2>الصيانة</h2><p>تظهر سجلات الصيانة المرتبطة بالحافلات بعد ربط الحافلة بالبلاغ.</p><div id="maintenanceRows"></div><div id="gpsRows" class="hidden"></div></section>
 </div></div></section></main>
+<footer class="site-footer" aria-label="حقوق الملكية">
+  <span>جميع حقوق الملكية الفكرية محفوظة</span>
+  <span class="copyright-name">© عبدالمحسن عياد</span>
+</footer>
+<style>
+.site-footer{max-width:1600px;margin:18px auto 0;padding:18px 22px;text-align:center;color:#6f8588;font-size:13px;line-height:1.9;border-top:1px solid #dce6e1;background:transparent}
+.site-footer .copyright-name{display:inline-block;margin-right:7px;color:#486772;font-weight:700}
+@media(max-width:760px){.site-footer{margin-top:12px;padding:15px 12px;font-size:12px}}
+</style>
 <script>
 const SUPABASE_URL='https://hmqkarvdojxrjnxtympo.supabase.co';
 const KEY='sb_publishable_3hkA6uv4XBDtXdnvIlherg_MAXuYsTr';
