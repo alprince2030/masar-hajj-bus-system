@@ -176,16 +176,12 @@ th{background:#486772}
 <section id="plans" class="view hidden panel"><h2>خطط ومسارات الحج</h2><div class="grid"><div><label>اسم الخطة</label><input id="plan_name"></div><div><label>مرحلة الحج</label><input id="hajj_stage" placeholder="التصعيد إلى منى"></div><div><label>نقطة الانطلاق</label><input id="origin"></div><div><label>الوجهة</label><input id="destination"></div><div><label>نقطة مرور</label><input id="via_point"></div><div><label>عدد الحافلات</label><input id="bus_count" type="number" value="1"></div></div><button class="action" onclick="addPlan()">حفظ الخطة</button><div id="planRows"></div></section>
 <section id="monitors" class="view hidden panel"><div class="section-head"><h2>إدارة المراقبين</h2><span class="status-pill">بيانات فريق الميدان</span></div><p class="panel-subtitle">سجّل بيانات المراقب ومنطقة التكليف لتسهيل تنظيم العمل الميداني.</p><div class="monitor-form-grid"><div><label for="monitor_name">اسم المراقب</label><input id="monitor_name" placeholder="الاسم الكامل"></div><div><label for="monitor_phone">رقم الجوال</label><input id="monitor_phone" type="tel" inputmode="tel" placeholder="05xxxxxxxx"></div><div><label for="assignment_area">منطقة التكليف</label><select id="assignment_area"><option value="">اختر المنطقة</option><option>مكة المكرمة</option><option>منى</option><option>مزدلفة</option><option>عرفات</option><option>المسجد الحرام</option><option>منطقة أخرى</option></select></div></div><div class="form-actions"><button class="action" onclick="addMonitor()">＋ إضافة مراقب</button></div><div id="monitorMsg"></div><div id="monitorRows"></div></section>
 <section id="maintenance" class="view hidden panel"><h2>الصيانة</h2><p>تظهر سجلات الصيانة المرتبطة بالحافلات بعد ربط الحافلة بالبلاغ.</p><div id="maintenanceRows"></div><div id="gpsRows" class="hidden"></div></section>
-</div></div></section></main>
-<footer class="site-footer" aria-label="حقوق الملكية">
-  <span>جميع حقوق الملكية الفكرية محفوظة</span>
-  <span class="copyright-name">© عبدالمحسن عياد</span>
+</div></div></section><footer id="masarCopyright" style="display:block!important;visibility:visible!important;opacity:1!important;clear:both;max-width:1600px;margin:24px auto 0;padding:20px 16px;text-align:center;color:#486772;font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:2;border-top:2px solid #c6a96b;background:#f3f6f3;position:relative;z-index:10">
+  <div style="font-weight:700">جميع حقوق الملكية الفكرية محفوظة</div>
+  <div style="font-weight:700;color:#8a7040">© عبدالمحسن عياد</div>
 </footer>
-<style>
-.site-footer{max-width:1600px;margin:18px auto 0;padding:18px 22px;text-align:center;color:#6f8588;font-size:13px;line-height:1.9;border-top:1px solid #dce6e1;background:transparent}
-.site-footer .copyright-name{display:inline-block;margin-right:7px;color:#486772;font-weight:700}
-@media(max-width:760px){.site-footer{margin-top:12px;padding:15px 12px;font-size:12px}}
-</style>
+</main>
+
 <script>
 const SUPABASE_URL='https://hmqkarvdojxrjnxtympo.supabase.co';
 const KEY='sb_publishable_3hkA6uv4XBDtXdnvIlherg_MAXuYsTr';
