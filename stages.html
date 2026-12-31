@@ -14,12 +14,12 @@
 <section class="panel"><h2>ربط الرحلات بالمراحل</h2><p>اختر المرحلة ثم اربط بها الرحلات الموجودة في النظام. لا يتم تغيير بيانات الرحلة الأخرى.</p><label>المرحلة</label><select id="stageSelect"></select><label>الرحلة</label><select id="tripSelect"></select><button onclick="linkTrip()">ربط الرحلة بالمرحلة</button><p id="linkMsg" class="msg"></p></section>
 </div></main>
 <script>
-const URL='https://hmqkarvdojxrjnxtympo.supabase.co';
+const SUPABASE_URL='https://hmqkarvdojxrjnxtympo.supabase.co';
 const KEY='sb_publishable_3hkA6uv4XBDtXdnvIlherg_MAXuYsTr';
 let db,session,stages=[],reportRows=[];
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-async function init(){try{if(!window.supabase){let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);await new Promise((ok,no)=>{s.onload=ok;s.onerror=no})}db=window.supabase.createClient(URL,KEY);let r=await db.auth.getSession();session=r.data.session;await authChanged();db.auth.onAuthStateChange((e,s)=>{session=s;setTimeout(authChanged,0)});$('conn').textContent='اتصال قاعدة البيانات جاهز'}catch(e){$('conn').textContent='تعذر الاتصال';$('loginMsg').textContent=e.message}}
+async function init(){try{if(!window.supabase){let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);await new Promise((ok,no)=>{s.onload=ok;s.onerror=no})}db=window.supabase.createClient(SUPABASE_URL,KEY);let r=await db.auth.getSession();session=r.data.session;await authChanged();db.auth.onAuthStateChange((e,s)=>{session=s;setTimeout(authChanged,0)});$('conn').textContent='اتصال قاعدة البيانات جاهز'}catch(e){$('conn').textContent='تعذر الاتصال';$('loginMsg').textContent=e.message}}
 async function authChanged(){if(!session){$('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').hidden=true;return}const p=await db.from('profiles').select('app_role,active').eq('id',session.user.id).maybeSingle();if(p.error||!p.data?.active||!['admin','operator','dispatcher'].includes(p.data.app_role)){await signOut();$('loginMsg').textContent='هذا الحساب غير مخول لإدارة المراحل.';return}$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').hidden=false;await loadData()}
 async function signIn(){let r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginMsg').textContent=r.error?r.error.message:'تم تسجيل الدخول'}
 async function signOut(){await db.auth.signOut();session=null;await authChanged()}
